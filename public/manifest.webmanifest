@@ -1,0 +1,34 @@
+{
+  "id": "/",
+  "name": "VivaComply Animal Facility",
+  "short_name": "VivaComply",
+  "description": "Fast, accountable animal-facility compliance logging.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f8fa",
+  "theme_color": "#0f766e",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New daily log",
+      "short_name": "Daily log",
+      "url": "/daily-logs",
+      "icons": [{ "src": "/icons/icon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Colony & cages",
+      "short_name": "Cages",
+      "url": "/?view=cages",
+      "icons": [{ "src": "/icons/icon.svg", "sizes": "any" }]
+    }
+  ]
+}

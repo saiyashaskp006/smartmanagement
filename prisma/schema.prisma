@@ -1,0 +1,107 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model StaffCredential {
+  id               String          @id
+  badgeId          String          @unique
+  name             String
+  role             String
+  email            String?
+  pinHash          String
+  pinUpdatedAt     DateTime        @default(now())
+  createdAt        DateTime        @default(now())
+  logs             ComplianceLog[]
+  acknowledgements Alert[]         @relation("AlertAcknowledgedBy")
+}
+
+model Room {
+  id          String   @id
+  name        String
+  species     String
+  temperature Float
+  humidity    Int
+  updatedAt   DateTime @updatedAt
+  cages       Cage[]
+}
+
+model Cage {
+  id        String   @id
+  code      String   @unique
+  roomId    String
+  species   String
+  count     Int
+  lastCheck DateTime
+  notes     String
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+}
+
+model Protocol {
+  id          String   @id
+  code        String   @unique
+  title       String
+  pi          String
+  expiresAt   DateTime
+  animalCount Int
+  quota       Int
+}
+
+model Alert {
+  id               String                 @id @default(cuid())
+  sourceKey        String                 @unique
+  type             String
+  title            String
+  description      String
+  severity         String
+  acknowledged     Boolean                @default(false)
+  acknowledgedAt   DateTime?
+  acknowledgedById String?
+  acknowledgedBy   StaffCredential?       @relation("AlertAcknowledgedBy", fields: [acknowledgedById], references: [id], onDelete: SetNull)
+  createdAt        DateTime               @default(now())
+  deliveries       NotificationDelivery[]
+}
+
+model PushSubscriptionRecord {
+  id          String                 @id @default(cuid())
+  endpoint    String                 @unique
+  p256dh      String
+  auth        String
+  deviceLabel String
+  userRole    String
+  createdAt   DateTime               @default(now())
+  deliveries  NotificationDelivery[]
+}
+
+model NotificationDelivery {
+  id             String                  @id @default(cuid())
+  alertId        String
+  subscriptionId String?
+  deviceLabel    String
+  status         String
+  channel        String                  @default("web-push")
+  error          String?
+  createdAt      DateTime                @default(now())
+  alert          Alert                   @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  subscription   PushSubscriptionRecord? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+}
+
+model AppConfig {
+  key   String @id
+  value String
+}
+
+model ComplianceLog {
+  id          String           @id @default(cuid())
+  category    String
+  targetId    String
+  targetLabel String
+  details     String
+  recordedAt  DateTime         @default(now())
+  staffId     String?
+  staff       StaffCredential? @relation(fields: [staffId], references: [id], onDelete: SetNull)
+}
